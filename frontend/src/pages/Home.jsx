@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, CATEGORIES, formatPrice } from '../services/api';
+import { api, CATEGORIES, formatPrice, getApiErrorMessage } from '../services/api';
 import ListingCard from '../components/ListingCard';
 import { LoadingGrid, EmptyState, ErrorState, Notice } from '../components/States';
 
@@ -21,7 +21,7 @@ export default function Home() {
     api
       .get('/listings/', { params: { page, category, q: debouncedQ, page_size: 8 } })
       .then((res) => setState({ status: 'ok', data: res.data, error: '' }))
-      .catch((e) => setState({ status: 'error', data: null, error: e.response?.data?.error || e.message }));
+      .catch((e) => setState({ status: 'error', data: null, error: getApiErrorMessage(e) }));
   }, [page, category, debouncedQ]);
 
   useEffect(load, [load]);

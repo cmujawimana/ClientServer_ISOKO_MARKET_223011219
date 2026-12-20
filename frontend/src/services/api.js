@@ -2,6 +2,16 @@ import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
+export function getApiErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
+  const data = error?.response?.data;
+  const value = data?.error ?? data?.message ?? error?._displayMessage ?? error?.message;
+  if (typeof value === 'string' && value.trim()) return value;
+  if (value && typeof value === 'object' && typeof value.message === 'string') {
+    return value.message;
+  }
+  return fallback;
+}
+
 export const api = axios.create({
   baseURL: API_URL,
   headers: { 'Content-Type': 'application/json' },

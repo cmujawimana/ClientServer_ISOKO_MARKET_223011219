@@ -84,6 +84,8 @@ npm run dev   # runs on http://localhost:3000
 
 Vite proxies `/api` requests to `http://localhost:5000`.
 
+For a deployed frontend, set the Vite environment variable `VITE_API_URL` to the backend's public API base URL, ending in `/api` (for example, `https://your-backend.example.com/api`), then rebuild and redeploy. Also set the backend's `CLIENT_URL` to the deployed frontend origin. The local Vite proxy is only active during development.
+
 ### MongoDB
 
 Make sure MongoDB is running locally on `mongodb://localhost:27017`, or set `MONGODB_URI` in `.env` to your MongoDB connection string (e.g., MongoDB Atlas).

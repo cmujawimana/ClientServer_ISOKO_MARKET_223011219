@@ -22,10 +22,16 @@ export function EmptyState({ title, text, children }) {
 }
 
 export function ErrorState({ message, onRetry }) {
+  const displayMessage = typeof message === 'string'
+    ? message
+    : typeof message?.message === 'string'
+      ? message.message
+      : 'Something went wrong. Please try again.';
+
   return (
     <div className="state state-error" role="alert">
       <h3>That did not load</h3>
-      <p>{message}</p>
+      <p>{displayMessage}</p>
       {onRetry && <button className="btn btn-dark" onClick={onRetry}>Try again</button>}
     </div>
   );
