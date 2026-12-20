@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = '/api';
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 export const api = axios.create({
   baseURL: API_URL,
@@ -25,6 +25,13 @@ api.interceptors.response.use(
         window.location.href = '/login';
       }
     }
+    let message = err.message;
+    try {
+      if (err.response && err.response.data && err.response.data.error) {
+        message = err.response.data.error;
+      }
+    } catch {}
+    err._displayMessage = message;
     return Promise.reject(err);
   }
 );
