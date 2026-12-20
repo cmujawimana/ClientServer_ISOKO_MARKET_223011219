@@ -28,7 +28,7 @@ export default function ListingDetail() {
     setSending(true);
     setMsgError('');
     try {
-      await api.post(`/listings/${id}/messages/`, { body });
+      await api.post(`/messages/${id}/`, { body });
       setSent(true);
       setBody('');
     } catch (err) {
