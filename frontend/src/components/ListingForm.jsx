@@ -4,7 +4,7 @@ import { api, CATEGORIES, formatPrice } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { Notice } from './States';
 
-const SAMPLE_PICTURES = ['bicycle', 'sofa', 'phone', 'books', 'lamp', 'sneakers', 'guitar', 'backpack', 'kettle', 'chair'];
+const SAMPLE_PICTURES = ['bicycle-real', 'sofa-real', 'phone-real', 'books-real', 'lamp-real', 'sneakers-real', 'guitar-real', 'market-default', 'market-default', 'market-default'];
 
 export default function ListingForm({ listing }) {
   const { user } = useAuth();

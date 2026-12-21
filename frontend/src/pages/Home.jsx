@@ -54,13 +54,13 @@ export default function Home() {
           </div>
           <div className="hero-art" aria-hidden="true">
             <div className="art-card art-card-main">
-              <img src="/images/bicycle.svg" alt="" />
+              <img src="/images/bicycle-real.jpg" alt="bicycle" />
             </div>
             <div className="art-card art-card-small art-card-guitar">
-              <img src="/images/guitar.svg" alt="" />
+              <img src="/images/guitar-real.jpg" alt="guitar" />
             </div>
             <div className="art-card art-card-small art-card-sneakers">
-              <img src="/images/sneakers.svg" alt="" />
+              <img src="/images/sneakers-real.jpg" alt="sneakers" />
             </div>
           </div>
         </div>

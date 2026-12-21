@@ -2,14 +2,14 @@ import { useNavigate } from 'react-router-dom';
 import { formatPrice } from '../services/api';
 
 const CATEGORY_IMAGES = {
-  Electronics: '/images/phone.svg',
-  Furniture: '/images/sofa.svg',
-  Clothing: '/images/backpack.svg',
-  Books: '/images/books.svg',
-  Home: '/images/lamp.svg',
-  Sports: '/images/bicycle.svg',
-  Music: '/images/guitar.svg',
-  Other: '/images/chair.svg',
+  Electronics: '/images/phone-real.jpg',
+  Furniture: '/images/sofa-real.jpg',
+  Clothing: '/images/shirt-real.jpg',
+  Books: '/images/book-stack-real.jpg',
+  Home: '/images/lamp-real.jpg',
+  Sports: '/images/sneakers-real.jpg',
+  Music: '/images/guitar-real.jpg',
+  Other: '/images/market-default.jpg',
 };
 
 const CATEGORY_TINTS = {
