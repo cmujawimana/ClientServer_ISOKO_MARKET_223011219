@@ -131,7 +131,7 @@ export default function ListingForm({ listing }) {
           <p className="hint">Or pick a sample picture:</p>
           <div className="samples">
             {SAMPLE_PICTURES.map((n) => {
-              const url = `/images/${n}.svg`;
+              const url = `/images/${n}.jpg`;
               return (
                 <button
                   key={n}
@@ -139,7 +139,7 @@ export default function ListingForm({ listing }) {
                   onClick={() => setForm({ ...form, image_url: url })}
                   aria-label={`Use the ${n} picture`}
                 >
-                  <img src={url} alt="" />
+                  <img src={url} alt={n} />
                 </button>
               );
             })}
