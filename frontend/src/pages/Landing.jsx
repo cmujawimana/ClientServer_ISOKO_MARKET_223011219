@@ -5,9 +5,9 @@ import ListingCard from '../components/ListingCard';
 import { LoadingGrid, EmptyState, ErrorState, Notice } from '../components/States';
 
 const HERO_IMAGES = [
-  { src: 'https://images.unsplash.com/photo-1576446688351-2936b8f848d6?q=80&w=800&auto=format&fit=crop', alt: 'bicycle', fallback: '/images/bicycle.svg' },
-  { src: 'https://images.unsplash.com/photo-1552434497-2d329c1f1692?q=80&w=800&auto=format&fit=crop', alt: 'guitar', fallback: '/images/guitar.svg' },
-  { src: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=800&auto=format&fit=crop', alt: 'sneakers', fallback: '/images/sneakers.svg' },
+  { src: '/images/byscle.png', alt: 'bicycle' },
+  { src: '/images/guital.png', alt: 'guitar' },
+  { src: '/images/image.png', alt: 'sneakers' },
 ];
 
 const STEPS = [
@@ -26,14 +26,14 @@ const STEPS = [
 ];
 
 const CATEGORY_IMAGES = {
-  Electronics: { src: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=400&auto=format&fit=crop', fallback: '/images/phone.svg' },
-  Furniture: { src: 'https://images.unsplash.com/photo-1555040945-d9761ff82b78?q=80&w=400&auto=format&fit=crop', fallback: '/images/sofa.svg' },
-  Clothing: { src: 'https://images.unsplash.com/photo-1523381294817-50f9b740f459?q=80&w=400&auto=format&fit=crop', fallback: '/images/shirt.svg' },
-  Books: { src: 'https://images.unsplash.com/photo-1507842217129-2e9749cbbf03?q=80&w=400&auto=format&fit=crop', fallback: '/images/books.svg' },
-  Home: { src: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop', fallback: '/images/lamp.svg' },
-  Sports: { src: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=400&auto=format&fit=crop', fallback: '/images/sneakers.svg' },
-  Music: { src: 'https://images.unsplash.com/photo-1552434497-2d329c1f1692?q=80&w=400&auto=format&fit=crop', fallback: '/images/guitar.svg' },
-  Other: { src: 'https://images.unsplash.com/photo-1556742049-0cfed4f7a06d?q=80&w=400&auto=format&fit=crop', fallback: '/images/market-default.svg' },
+  Electronics: '/images/phone.svg',
+  Furniture: '/images/sofa.svg',
+  Clothing: '/images/clothings.png',
+  Books: '/images/books.svg',
+  Home: '/images/lamp.svg',
+  Sports: '/images/sneakers.svg',
+  Music: '/images/guitar.svg',
+  Other: '/images/backpack.svg',
 };
 
 const WHY_SELL = [
@@ -46,6 +46,17 @@ export default function Landing() {
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [featured, setFeatured] = useState({ status: 'idle', data: null, error: '' });
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [timer, setTimer] = useState(null);
+
+  const nextSlide = () => setActiveSlide((i) => (i + 1) % HERO_IMAGES.length);
+  const prevSlide = () => setActiveSlide((i) => (i - 1 + HERO_IMAGES.length) % HERO_IMAGES.length);
+
+  const resetTimer = () => {
+    if (timer) clearInterval(timer);
+    const t = setInterval(nextSlide, 5000);
+    setTimer(t);
+  };
 
   const loadFeatured = useCallback(() => {
     setFeatured((s) => ({ ...s, status: 'loading' }));
@@ -57,7 +68,9 @@ export default function Landing() {
 
   useEffect(() => {
     loadFeatured();
-  }, [loadFeatured]);
+    resetTimer();
+    return () => { if (timer) clearInterval(timer); };
+  }, [loadFeatured, timer]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -89,17 +102,33 @@ export default function Landing() {
               />
               <button type="submit" className="btn btn-yellow">Search</button>
             </form>
-            <div className="ctas" style={{ marginTop: '1rem' }}>
+            <div className="ctas" style={{ marginTop: '1.5rem' }}>
               <Link to="/browse" className="btn btn-dark">Browse items</Link>
-              <Link to="/login" className="btn btn-ghost" style={{ marginLeft: '0.5rem' }}>Post an item</Link>
+              <Link to="/login" className="btn btn-ghost" style={{ marginLeft: '0.75rem' }}>Post an item</Link>
             </div>
           </div>
           <div className="hero-art" aria-hidden="true">
-            {HERO_IMAGES.map((img, i) => (
-              <div key={img.alt} className={`art-card ${i === 0 ? 'art-card-main' : 'art-card-small'}`}>
-                <img src={img.src} alt={img.alt} onError={(e) => { e.target.src = img.fallback; }} />
+            <div className="carousel-wrap">
+              <div className="carousel-track">
+                {HERO_IMAGES.map((img, i) => (
+                  <div key={img.alt} className={`carousel-slide${activeSlide === i ? ' active' : ''}`}>
+                    <img src={img.src} alt={img.alt} />
+                  </div>
+                ))}
               </div>
-            ))}
+              <div className="carousel-dots">
+                {HERO_IMAGES.map((_, i) => (
+                  <button
+                    key={i}
+                    className={`carousel-dot${activeSlide === i ? ' active' : ''}`}
+                    onClick={() => { setActiveSlide(i); resetTimer(); }}
+                    aria-label={`Slide ${i + 1}`}
+                  />
+                ))}
+              </div>
+              <button className="carousel-btn carousel-prev" onClick={() => { prevSlide(); resetTimer(); }} aria-label="Previous">‹</button>
+              <button className="carousel-btn carousel-next" onClick={() => { nextSlide(); resetTimer(); }} aria-label="Next">›</button>
+            </div>
           </div>
         </div>
       </section>
@@ -123,14 +152,17 @@ export default function Landing() {
 
       <section className="wrap section landing-categories">
         <div className="section-head">
-          <h2>Shop by category</h2>
-          <Link to="/browse" className="btn btn-ghost">View all categories</Link>
+          <div>
+            <h2>Shop by category</h2>
+            <p className="muted">Browse second-hand goods by type</p>
+          </div>
+          <Link to="/browse" className="btn btn-dark">View all categories</Link>
         </div>
         <div className="category-grid">
-          {Object.entries(CATEGORY_IMAGES).map(([name, img]) => (
+          {Object.entries(CATEGORY_IMAGES).map(([name, src]) => (
             <Link key={name} to={`/browse?category=${name}`} className="category-tile">
-              <div className="category-tile-icon">
-                <img src={img.src} alt={name} onError={(e) => { e.target.src = img.fallback; }} />
+              <div className="category-tile-image">
+                <img src={src} alt={name} />
               </div>
               <span className="category-tile-label">{name}</span>
             </Link>
@@ -140,7 +172,10 @@ export default function Landing() {
 
       <section className="wrap section landing-featured">
         <div className="section-head">
-          <h2>Featured items</h2>
+          <div>
+            <h2>Featured items</h2>
+            <p className="muted">Recently added listings</p>
+          </div>
           {data && <span className="muted">{data.count} item{data.count !== 1 ? 's' : ''} available</span>}
         </div>
 
@@ -152,7 +187,7 @@ export default function Landing() {
           </EmptyState>
         )}
         {data && data.results.length > 0 && (
-          <div className="grid featured-grid">
+          <div className="featured-grid">
             {data.results.map((l) => <ListingCard key={l.id} listing={l} />)}
           </div>
         )}

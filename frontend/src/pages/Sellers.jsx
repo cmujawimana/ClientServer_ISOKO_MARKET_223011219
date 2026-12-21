@@ -35,7 +35,9 @@ export default function Sellers() {
           {sellers.map((s) => (
             <li key={s.user_id} className="rowitem">
               <div className="grow">
-                <strong>{s.full_name || s.email}</strong>
+                <Link to={`/sellers/${s.user_id}`}>
+                  <strong>{s.full_name || s.email}</strong>
+                </Link>
                 <p className="muted">{s.email} · <span className={`role role-${s.role}`}>{s.role}</span></p>
               </div>
               <div className="actions">

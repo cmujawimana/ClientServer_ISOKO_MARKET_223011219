@@ -10,6 +10,7 @@ import ListingDetail from './pages/ListingDetail';
 import Messages from './pages/Messages';
 import Dashboard from './pages/Dashboard';
 import Sellers from './pages/Sellers';
+import SellerProfile from './pages/SellerProfile';
 import { useAuth } from './context/AuthContext';
 
 export default function App() {
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="/sellers" element={
             <ProtectedRoute user={user} loading={loading}><Sellers /></ProtectedRoute>
           } />
+          <Route path="/sellers/:id" element={<SellerProfile />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

@@ -4,7 +4,18 @@ import { api, CATEGORIES, formatPrice } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { Notice } from './States';
 
-const SAMPLE_PICTURES = ['bicycle-real', 'sofa-real', 'phone-real', 'books-real', 'lamp-real', 'sneakers-real', 'guitar-real', 'market-default', 'market-default', 'market-default'];
+const SAMPLE_PICTURES = [
+  { name: 'bicycle', url: '/images/byscle.png' },
+  { name: 'guitar', url: '/images/guital.png' },
+  { name: 'image', url: '/images/image.png' },
+  { name: 'clothing', url: '/images/clothings.png' },
+  { name: 'phone', url: '/images/phone.svg' },
+  { name: 'sofa', url: '/images/sofa.svg' },
+  { name: 'lamp', url: '/images/lamp.svg' },
+  { name: 'books', url: '/images/books.svg' },
+  { name: 'sneakers', url: '/images/sneakers.svg' },
+  { name: 'music', url: '/images/guitar.svg' },
+];
 
 export default function ListingForm({ listing }) {
   const { user } = useAuth();
@@ -136,16 +147,16 @@ export default function ListingForm({ listing }) {
 
           <p className="hint">Or pick a sample picture:</p>
           <div className="samples">
-            {SAMPLE_PICTURES.map((n) => {
-              const url = `/images/${n}.jpg`;
+            {SAMPLE_PICTURES.map((item) => {
+              const url = item.url;
               return (
                 <button
-                  key={n}
+                  key={item.name}
                   className={form.image_url === url ? 'sample on' : 'sample'}
                   onClick={() => setForm({ ...form, image_url: url })}
-                  aria-label={`Use the ${n} picture`}
+                  aria-label={`Use the ${item.name} picture`}
                 >
-                  <img src={url} alt={n} />
+                  <img src={url} alt={item.name} />
                 </button>
               );
             })}

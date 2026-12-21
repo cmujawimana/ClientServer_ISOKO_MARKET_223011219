@@ -2,14 +2,14 @@ import { useNavigate } from 'react-router-dom';
 import { formatPrice } from '../services/api';
 
 const CATEGORY_IMAGES = {
-  Electronics: '/images/phone-real.jpg',
-  Furniture: '/images/sofa-real.jpg',
-  Clothing: '/images/shirt-real.jpg',
-  Books: '/images/book-stack-real.jpg',
-  Home: '/images/lamp-real.jpg',
-  Sports: '/images/sneakers-real.jpg',
-  Music: '/images/guitar-real.jpg',
-  Other: '/images/market-default.jpg',
+  Electronics: '/images/phone.svg',
+  Furniture: '/images/sofa.svg',
+  Clothing: '/images/clothings.png',
+  Books: '/images/books.svg',
+  Home: '/images/lamp.svg',
+  Sports: '/images/sneakers.svg',
+  Music: '/images/guitar.svg',
+  Other: '/images/backpack.svg',
 };
 
 const CATEGORY_TINTS = {
@@ -34,10 +34,10 @@ export default function ListingCard({ listing }) {
     <div className="card" onClick={handleClick} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && handleClick()}>
       <div className="card-img">
         {listing.image_url ? (
-          <img src={listing.image_url} alt={listing.title} loading="lazy" />
+          <img src={listing.image_url} alt={listing.title} loading="lazy" onError={(e) => { e.target.src = CATEGORY_IMAGES[listing.category] || CATEGORY_IMAGES.Other; }} />
         ) : (
           <div className="noimg" style={{ backgroundColor: CATEGORY_TINTS[listing.category] || 'var(--picture-cream)' }}>
-            <img src={CATEGORY_IMAGES[listing.category] || CATEGORY_IMAGES.Other} alt="" loading="lazy" />
+            <img src={CATEGORY_IMAGES[listing.category] || CATEGORY_IMAGES.Other} alt="" loading="lazy" onError={(e) => { e.target.style.display = 'none'; }} />
           </div>
         )}
         <span className="price-tag">{formatPrice(listing.price)}</span>
