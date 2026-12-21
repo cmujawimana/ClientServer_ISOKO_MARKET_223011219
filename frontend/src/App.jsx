@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import './index.css';
 import Header from './components/Header';
 import Home from './pages/Home';
+import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Sell from './pages/Sell';
 import MyListings from './pages/MyListings';
@@ -19,7 +20,8 @@ export default function App() {
       <Header />
       <main>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Landing />} />
+          <Route path="/browse" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/sell" element={
             <ProtectedRoute user={user} loading={loading}><Sell /></ProtectedRoute>
