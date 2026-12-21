@@ -70,7 +70,13 @@ export default function ListingForm({ listing }) {
         navigate('/my-listings');
       }
     } catch (err) {
-      if (err.response?.data?.details) setFieldErrors(err.response.data.details);
+      if (err.response?.data?.details) {
+        const details = err.response.data.details;
+        if (details.title) setFieldErrors({ title: details.title });
+        if (details.price) setFieldErrors({ price: details.price });
+        if (details.category) setFieldErrors({ category: details.category });
+        if (details.image_url) setFieldErrors({ image_url: details.image_url });
+      }
       setError(err.response?.data?.error || 'Something went wrong.');
       setBusy(false);
     }
@@ -145,6 +151,8 @@ export default function ListingForm({ listing }) {
             })}
           </div>
           {fieldErrors.image_url && <p className="ferr">{fieldErrors.image_url}</p>}
+
+{uploading && <p className="hint">Uploading…</p>}
         </div>
       </div>
 
