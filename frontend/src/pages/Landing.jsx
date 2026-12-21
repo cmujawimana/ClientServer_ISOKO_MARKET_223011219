@@ -1,8 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api, CATEGORIES, formatPrice } from '../services/api';
+import { api } from '../services/api';
 import ListingCard from '../components/ListingCard';
 import { LoadingGrid, EmptyState, ErrorState, Notice } from '../components/States';
+
+const HERO_IMAGES = [
+  { src: 'https://images.unsplash.com/photo-1576446688351-2936b8f848d6?q=80&w=800&auto=format&fit=crop', alt: 'bicycle', fallback: '/images/bicycle.svg' },
+  { src: 'https://images.unsplash.com/photo-1552434497-2d329c1f1692?q=80&w=800&auto=format&fit=crop', alt: 'guitar', fallback: '/images/guitar.svg' },
+  { src: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=800&auto=format&fit=crop', alt: 'sneakers', fallback: '/images/sneakers.svg' },
+];
 
 const STEPS = [
   {
@@ -18,6 +24,17 @@ const STEPS = [
     body: 'Agree on price and pickup, then mark the item sold so it disappears from the marketplace.',
   },
 ];
+
+const CATEGORY_IMAGES: Record<string, { src: string; fallback: string }> = {
+  Electronics: { src: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=400&auto=format&fit=crop', fallback: '/images/phone.svg' },
+  Furniture: { src: 'https://images.unsplash.com/photo-1555040945-d9761ff82b78?q=80&w=400&auto=format&fit=crop', fallback: '/images/sofa.svg' },
+  Clothing: { src: 'https://images.unsplash.com/photo-1523381294817-50f9b740f459?q=80&w=400&auto=format&fit=crop', fallback: '/images/shirt.svg' },
+  Books: { src: 'https://images.unsplash.com/photo-1507842217129-2e9749cbbf03?q=80&w=400&auto=format&fit=crop', fallback: '/images/books.svg' },
+  Home: { src: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop', fallback: '/images/lamp.svg' },
+  Sports: { src: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=400&auto=format&fit=crop', fallback: '/images/sneakers.svg' },
+  Music: { src: 'https://images.unsplash.com/photo-1552434497-2d329c1f1692?q=80&w=400&auto=format&fit=crop', fallback: '/images/guitar.svg' },
+  Other: { src: 'https://images.unsplash.com/photo-1556742049-0cfed4f7a06d?q=80&w=400&auto=format&fit=crop', fallback: '/images/market-default.svg' },
+};
 
 const WHY_SELL = [
   { title: 'Post in under a minute', body: 'Title, price, category, photo. Your listing is live right away.' },
@@ -78,15 +95,11 @@ export default function Landing() {
             </div>
           </div>
           <div className="hero-art" aria-hidden="true">
-            <div className="art-card art-card-main">
-              <img src="/images/bicycle.svg" alt="bicycle" />
-            </div>
-            <div className="art-card art-card-small art-card-guitar">
-              <img src="/images/guitar.svg" alt="guitar" />
-            </div>
-            <div className="art-card art-card-small art-card-sneakers">
-              <img src="/images/sneakers.svg" alt="sneakers" />
-            </div>
+            {HERO_IMAGES.map((img, i) => (
+              <div key={img.alt} className={`art-card ${i === 0 ? 'art-card-main' : 'art-card-small'}`}>
+                <img src={img.src} alt={img.alt} onError={(e) => { e.target.src = img.fallback; }} />
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -99,8 +112,10 @@ export default function Landing() {
           {STEPS.map((step, i) => (
             <div key={i} className="step">
               <div className="step-num">{i + 1}</div>
-              <h3>{step.title}</h3>
-              <p className="muted">{step.body}</p>
+              <div>
+                <h3>{step.title}</h3>
+                <p className="muted">{step.body}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -112,30 +127,14 @@ export default function Landing() {
           <Link to="/browse" className="btn btn-ghost">View all categories</Link>
         </div>
         <div className="category-grid">
-          {CATEGORIES.map((c) => {
-            const active = featured.status === 'ok' && data && data.results.some((l) => l.category === c);
-            return (
-              <Link
-                key={c}
-                to={`/browse?category=${c}`}
-                className={`category-tile${active ? ' active' : ''}`}
-              >
-                <div className="category-tile-icon" style={{ backgroundColor: `var(--picture-${{
-                  Electronics: 'sky',
-                  Furniture: 'peach',
-                  Clothing: 'lavender',
-                  Books: 'green',
-                  Home: 'yellow',
-                  Sports: 'pink',
-                  Music: 'sand',
-                  Other: 'mint',
-                }[c] || 'cream'})` }}>
-                  <img src={`/images/${c.toLowerCase()}.svg`} alt={c} />
-                </div>
-                <span className="category-tile-label">{c}</span>
-              </Link>
-            );
-          })}
+          {Object.entries(CATEGORY_IMAGES).map(([name, img]) => (
+            <Link key={name} to={`/browse?category=${name}`} className="category-tile">
+              <div className="category-tile-icon">
+                <img src={img.src} alt={name} onError={(e) => { e.target.src = img.fallback; }} />
+              </div>
+              <span className="category-tile-label">{name}</span>
+            </Link>
+          ))}
         </div>
       </section>
 
