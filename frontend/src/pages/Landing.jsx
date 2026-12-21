@@ -25,7 +25,7 @@ const STEPS = [
   },
 ];
 
-const CATEGORY_IMAGES: Record<string, { src: string; fallback: string }> = {
+const CATEGORY_IMAGES = {
   Electronics: { src: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=400&auto=format&fit=crop', fallback: '/images/phone.svg' },
   Furniture: { src: 'https://images.unsplash.com/photo-1555040945-d9761ff82b78?q=80&w=400&auto=format&fit=crop', fallback: '/images/sofa.svg' },
   Clothing: { src: 'https://images.unsplash.com/photo-1523381294817-50f9b740f459?q=80&w=400&auto=format&fit=crop', fallback: '/images/shirt.svg' },
