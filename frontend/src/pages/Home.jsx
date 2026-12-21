@@ -15,12 +15,6 @@ const CATEGORY_ICONS = {
   Other: '/images/backpack.svg',
 };
 
-const HERO_ART = [
-  { src: '/images/sport.png', alt: 'sports', cls: 'art-card-main' },
-  { src: '/images/guitar.svg', alt: 'guitar', cls: 'art-card-small art-card-guitar' },
-  { src: '/images/sneakers.svg', alt: 'sneakers', cls: 'art-card-small art-card-sneakers' },
-];
-
 export default function Home() {
   const [q, setQ] = useState('');
   const [debouncedQ, setDebouncedQ] = useState('');
@@ -77,11 +71,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-art" aria-hidden="true">
-            {HERO_ART.map((a) => (
-              <div key={a.alt} className={`art-card ${a.cls}`}>
-                <img src={a.src} alt={a.alt} />
-              </div>
-            ))}
+            <img src="/images/sport.png" alt="marketplace" className="hero-img" />
           </div>
         </div>
       </section>

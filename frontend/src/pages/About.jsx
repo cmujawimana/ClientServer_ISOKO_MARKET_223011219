@@ -20,7 +20,7 @@ const TEAM = [
 
 export default function About() {
   return (
-    <div className="wrap narrow section">
+    <div className="wrap section">
       <h1 className="page-title">About Isoko</h1>
       <p className="lead">
         Isoko is a local second-hand marketplace where neighbors buy and sell the things they no longer need —
