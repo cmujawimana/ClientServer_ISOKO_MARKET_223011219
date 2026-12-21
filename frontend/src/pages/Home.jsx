@@ -4,6 +4,23 @@ import { api, CATEGORIES, formatPrice, getApiErrorMessage } from '../services/ap
 import ListingCard from '../components/ListingCard';
 import { LoadingGrid, EmptyState, ErrorState, Notice } from '../components/States';
 
+const CATEGORY_ICONS = {
+  Electronics: '/images/electronics.png',
+  Furniture: '/images/sofa.svg',
+  Clothing: '/images/clothings.png',
+  Books: '/images/books.png',
+  Home: '/images/home.png',
+  Sports: '/images/sport.png',
+  Music: '/images/music.png',
+  Other: '/images/backpack.svg',
+};
+
+const HERO_ART = [
+  { src: '/images/sport.png', alt: 'sports', cls: 'art-card-main' },
+  { src: '/images/guitar.svg', alt: 'guitar', cls: 'art-card-small art-card-guitar' },
+  { src: '/images/sneakers.svg', alt: 'sneakers', cls: 'art-card-small art-card-sneakers' },
+];
+
 export default function Home() {
   const [q, setQ] = useState('');
   const [debouncedQ, setDebouncedQ] = useState('');
@@ -48,20 +65,23 @@ export default function Home() {
             <div className="chips" role="group" aria-label="Filter by category">
               <button className={!category ? 'chip on' : 'chip'} onClick={() => { setCategory(''); setPage(1); }}>All</button>
               {CATEGORIES.map((c) => (
-                <button key={c} className={category === c ? 'chip on' : 'chip'} onClick={() => { setCategory(c); setPage(1); }}>{c}</button>
+                <button
+                  key={c}
+                  className={category === c ? 'chip on' : 'chip'}
+                  onClick={() => { setCategory(c); setPage(1); }}
+                >
+                  <img src={CATEGORY_ICONS[c]} alt={c} className="chip-icon" />
+                  {c}
+                </button>
               ))}
             </div>
           </div>
           <div className="hero-art" aria-hidden="true">
-            <div className="art-card art-card-main">
-              <img src="/images/bicycle-real.jpg" alt="bicycle" />
-            </div>
-            <div className="art-card art-card-small art-card-guitar">
-              <img src="/images/guitar-real.jpg" alt="guitar" />
-            </div>
-            <div className="art-card art-card-small art-card-sneakers">
-              <img src="/images/sneakers-real.jpg" alt="sneakers" />
-            </div>
+            {HERO_ART.map((a) => (
+              <div key={a.alt} className={`art-card ${a.cls}`}>
+                <img src={a.src} alt={a.alt} />
+              </div>
+            ))}
           </div>
         </div>
       </section>

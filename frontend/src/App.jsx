@@ -4,6 +4,7 @@ import Header from './components/Header';
 import Home from './pages/Home';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
+import About from './pages/About';
 import Sell from './pages/Sell';
 import MyListings from './pages/MyListings';
 import ListingDetail from './pages/ListingDetail';
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/browse" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/about" element={<About />} />
           <Route path="/sell" element={
             <ProtectedRoute user={user} loading={loading}><Sell /></ProtectedRoute>
           } />

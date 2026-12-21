@@ -4,24 +4,48 @@ import { api } from '../services/api';
 import { Notice } from '../components/States';
 import { useAuth } from '../context/AuthContext';
 
+const ROLES = [
+  { value: 'buyer', label: 'Buy', desc: 'Browse items and message sellers' },
+  { value: 'seller', label: 'Sell', desc: 'Post items, edit them, mark them sold' },
+];
+
 export default function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ full_name: '', email: '', password: '', role: 'buyer' });
-  const [error, setError] = useState('');
+  const [errors, setErrors] = useState({});
   const [info, setInfo] = useState('');
+  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const set = (k) => (e) => {
+    setForm({ ...form, [k]: e.target.value });
+    if (errors[k]) setErrors((p) => { const n = { ...p }; delete n[k]; return n; });
+  };
+
+  const validate = () => {
+    const e = {};
+    if (!form.email.trim()) e.email = 'Email is required.';
+    else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = 'Enter a valid email address.';
+    if (mode === 'signup') {
+      if (!form.full_name.trim()) e.full_name = 'Full name is required.';
+      if (form.password.length < 6) e.password = 'Password must be at least 6 characters.';
+    } else if (!form.password) {
+      e.password = 'Password is required.';
+    }
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
 
   async function onSubmit(e) {
     e.preventDefault();
-    setError(''); setInfo(''); setBusy(true);
+    setError(''); setInfo(''); setErrors({});
+    if (!validate()) return;
+    setBusy(true);
     try {
       if (mode === 'signup') {
-        if (!form.full_name.trim()) throw new Error('Please enter your name.');
-        if (form.password.length < 6) throw new Error('Password must be at least 6 characters.');
         const res = await api.post('/auth/signup', {
           email: form.email.trim(),
           password: form.password,
@@ -30,11 +54,8 @@ export default function Login() {
         });
         localStorage.setItem('token', res.data.token);
         login({ token: res.data.token, user: res.data.user });
-        if (res.data.user.role === 'admin') {
-          navigate('/dashboard');
-        } else {
-          navigate('/');
-        }
+        setInfo('Account created. Welcome!');
+        navigate(res.data.user.role === 'admin' ? '/dashboard' : '/');
       } else {
         const res = await api.post('/auth/login', {
           email: form.email.trim(),
@@ -42,60 +63,152 @@ export default function Login() {
         });
         localStorage.setItem('token', res.data.token);
         login({ token: res.data.token, user: res.data.user });
-        if (res.data.user.role === 'admin') {
-          navigate('/dashboard');
-        } else {
-          navigate('/');
-        }
+        navigate(res.data.user.role === 'admin' ? '/dashboard' : '/');
       }
     } catch (err) {
-      setError(err.response?.data?.error || err.message || 'Login failed.');
+      const msg = err.response?.data?.error || err.message || 'Login failed.';
+      if (err.response?.status === 400 && mode === 'signup') {
+        setErrors({ email: msg });
+      } else {
+        setError(msg);
+      }
     } finally {
       setBusy(false);
     }
-  }
+  };
 
   return (
-    <div className="wrap narrow section">
-      <h1 className="page-title">{mode === 'login' ? 'Log in' : 'Create your account'}</h1>
-      <div className="tabs" role="tablist">
-        <button role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'tab on' : 'tab'} onClick={() => setMode('login')}>Log in</button>
-        <button role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'tab on' : 'tab'} onClick={() => setMode('signup')}>Sign up</button>
-      </div>
-      <form className="form" onSubmit={onSubmit}>
-        {info && <Notice kind="ok">{info}</Notice>}
-        {error && <Notice kind="error">{error}</Notice>}
-        {mode === 'signup' && (
+    <div className="auth-wrap">
+      <div className="auth-card">
+        <div className="auth-brand">
+          <span className="brand-tag" aria-hidden="true" />
+          <strong>Isoko</strong>
+          <p className="auth-sub">Buy and sell second-hand goods nearby.</p>
+        </div>
+
+        <h1 className="auth-title">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
+        <p className="auth-lead">
+          {mode === 'login'
+            ? 'Sign in to message sellers and manage your listings.'
+            : 'Join Isoko to post items, message sellers, and track your deals.'}
+        </p>
+
+        <form className="auth-form" onSubmit={onSubmit}>
+          {error && <div className="notice notice-error" role="alert">{error}</div>}
+          {info && <div className="notice notice-ok" role="status">{info}</div>}
+
+          {mode === 'signup' && (
+            <div className="field">
+              <label htmlFor="name">Full name</label>
+              <input
+                id="name"
+                name="full_name"
+                autoComplete="name"
+                value={form.full_name}
+                onChange={set('full_name')}
+                placeholder="Jane Doe"
+                aria-invalid={!!errors.full_name}
+                aria-describedby={errors.full_name ? 'name-error' : undefined}
+              />
+              {errors.full_name && <span className="ferr" id="name-error">{errors.full_name}</span>}
+            </div>
+          )}
+
           <div className="field">
-            <label htmlFor="name">Full name</label>
-            <input id="name" value={form.full_name} onChange={set('full_name')} autoComplete="name" />
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete={mode === 'login' ? 'email' : 'new-email'}
+              value={form.email}
+              onChange={set('email')}
+              placeholder="you@example.com"
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? 'email-error' : undefined}
+            />
+            {errors.email && <span className="ferr" id="email-error">{errors.email}</span>}
           </div>
-        )}
-        <div className="field">
-          <label htmlFor="email">Email</label>
-          <input id="email" type="email" required value={form.email} onChange={set('email')} autoComplete="email" />
-        </div>
-        <div className="field">
-          <label htmlFor="password">Password</label>
-          <input id="password" type="password" required minLength={6} value={form.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
-        </div>
-        {mode === 'signup' && (
-          <fieldset className="field roles">
-            <legend>I want to</legend>
-            <label className={form.role === 'buyer' ? 'role-opt on' : 'role-opt'}>
-              <input type="radio" name="role" value="buyer" checked={form.role === 'buyer'} onChange={set('role')} />
-              <strong>Buy</strong><span>Browse items and message sellers</span>
-            </label>
-            <label className={form.role === 'seller' ? 'role-opt on' : 'role-opt'}>
-              <input type="radio" name="role" value="seller" checked={form.role === 'seller'} onChange={set('role')} />
-              <strong>Sell</strong><span>Post items, edit them, mark them sold</span>
-            </label>
-          </fieldset>
-        )}
-        <div className="actions">
-          <button className="btn btn-yellow" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}</button>
-        </div>
-      </form>
+
+          <div className="field password-field">
+            <label htmlFor="password">Password</label>
+            <div className="password-input">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                minLength={6}
+                value={form.password}
+                onChange={set('password')}
+                placeholder="••••••••"
+                aria-invalid={!!errors.password}
+                aria-describedby={errors.password ? 'password-error' : undefined}
+              />
+              <button
+                type="button"
+                className="btn-ghost toggle-password"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? '🙈' : '👁️'}
+              </button>
+            </div>
+            {errors.password && <span className="ferr" id="password-error">{errors.password}</span>}
+          </div>
+
+          {mode === 'signup' && (
+            <div className="field">
+              <label>I want to</label>
+              <div className="role-group">
+                {ROLES.map((r) => (
+                  <label key={r.value} className={`role-opt ${form.role === r.value ? 'on' : ''}`}>
+                    <input
+                      type="radio"
+                      name="role"
+                      value={r.value}
+                      checked={form.role === r.value}
+                      onChange={set('role')}
+                    />
+                    <div>
+                      <strong>{r.label}</strong>
+                      <span className="role-desc">{r.desc}</span>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {mode === 'login' && (
+            <div className="auth-extra">
+              <label className="remember">
+                <input type="checkbox" defaultChecked /> Remember me
+              </label>
+              <a href="#" className="forgot" onClick={(e) => { e.preventDefault(); }}>Forgot password?</a>
+            </div>
+          )}
+
+          <div className="auth-actions">
+            <button className="btn btn-dark" type="submit" disabled={busy}>
+              {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}
+            </button>
+          </div>
+        </form>
+
+        <p className="auth-switch">
+          {mode === 'login'
+            ? "Don't have an account? "
+            : 'Already have an account? '}
+          <button
+            type="button"
+            className="auth-switch-link"
+            onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}
+          >
+            {mode === 'login' ? 'Sign up' : 'Log in'}
+          </button>
+        </p>
+      </div>
     </div>
   );
 }

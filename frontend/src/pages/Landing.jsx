@@ -26,13 +26,13 @@ const STEPS = [
 ];
 
 const CATEGORY_IMAGES = {
-  Electronics: '/images/phone.svg',
+  Electronics: '/images/electronics.png',
   Furniture: '/images/sofa.svg',
   Clothing: '/images/clothings.png',
-  Books: '/images/books.svg',
-  Home: '/images/lamp.svg',
-  Sports: '/images/sneakers.svg',
-  Music: '/images/guitar.svg',
+  Books: '/images/books.png',
+  Home: '/images/home.png',
+  Sports: '/images/sport.png',
+  Music: '/images/music.png',
   Other: '/images/backpack.svg',
 };
 
@@ -159,8 +159,16 @@ export default function Landing() {
           <Link to="/browse" className="btn btn-dark">View all categories</Link>
         </div>
         <div className="category-grid">
+          <Link to="/browse" className="category-tile category-tile-all">
+            <div className="category-tile-image"><span aria-hidden="true">☰</span></div>
+            <span className="category-tile-label">All categories</span>
+          </Link>
           {Object.entries(CATEGORY_IMAGES).map(([name, src]) => (
-            <Link key={name} to={`/browse?category=${name}`} className="category-tile">
+            <Link
+              key={name}
+              to={`/browse?category=${name}`}
+              className={`category-tile category-tile-${name.toLocaleLowerCase()}`}
+            >
               <div className="category-tile-image">
                 <img src={src} alt={name} />
               </div>
